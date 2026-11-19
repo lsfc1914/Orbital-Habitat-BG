@@ -1,0 +1,9 @@
+{
+  "name": "Orbital Habitat — The Last Orbit",
+  "short_name": "Orbital Habitat",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "description": "Mobile sci-fi exploration game"
+}

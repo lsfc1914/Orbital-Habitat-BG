@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="Orbital Habitat: The Last Orbit — mobile sci-fi exploration game">
+<title>Orbital Habitat — Mobile Edition</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stars"></div>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">◉</span><span>ORBITAL <b>HABITAT</b><small>MOBILE EDITION · 1.0</small></span></div>
+  <div class="top-stats"><span>◈ <b id="xp">0</b> XP</span><span>◉ <b id="secrets">0</b>/10</span></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow"><span class="live-dot"></span> MISSION CONTROL · ORBIT 07</div>
+    <h1>THE LAST<br><em>ORBIT</em></h1>
+    <p class="intro">Станцията мълчи. Земята продължава да свети. Ти си последният командир.</p>
+    <div class="earth-scene" aria-label="Космическа станция над Земята">
+      <div class="earth"></div><div class="earth-glow"></div>
+      <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+      <div class="station"><i></i><i></i><i></i><span></span></div>
+      <div class="scanline"></div>
+      <span class="scene-label label-a">EARTH // 412 KM</span><span class="scene-label label-b">HABITAT-01</span>
+    </div>
+  </section>
+  <section class="layout">
+    <article class="panel mission-panel">
+      <div class="panel-head"><div><div class="eyebrow">ACTIVE ASSIGNMENT</div><h2 id="missionTitle">01 · Първи контакт</h2></div><span class="status" id="missionStatus">АКТИВНА</span></div>
+      <p id="missionDesc" class="mission-desc">Възстанови комуникационната връзка и провери трите антени.</p>
+      <div class="objective"><div class="objective-head"><span>ОБЕКТИВИ</span><span id="objectiveCount">0 / 3</span></div><div class="progress"><i id="progressBar"></i></div><ul id="objectives"></ul></div>
+      <div class="mission-actions"><button class="primary" id="interactBtn">ИЗПЪЛНИ ДЕЙСТВИЕ <span>↗</span></button><button class="secondary" id="hintBtn">ПОДСКАЗКА</button></div>
+      <p class="hint" id="hint" hidden></p>
+    </article>
+    <aside class="panel systems-panel">
+      <div class="eyebrow">СТАТУС НА СТАНЦИЯТА</div>
+      <div class="system"><div><span>⚡ Енергия</span><b id="energyVal">82%</b></div><div class="meter"><i id="energyBar" style="width:82%"></i></div></div>
+      <div class="system"><div><span>◌ Кислород</span><b id="oxygenVal">96%</b></div><div class="meter cyan"><i id="oxygenBar" style="width:96%"></i></div></div>
+      <div class="system"><div><span>⌁ Корпус</span><b>100%</b></div><div class="meter green"><i style="width:100%"></i></div></div>
+      <div class="system-note"><span class="live-dot"></span> Всички критични системи онлайн</div>
+    </aside>
+  </section>
+  <section class="panel explore-panel">
+    <div class="panel-head"><div><div class="eyebrow">INTERACTIVE DECK</div><h2>Изследвай станцията</h2></div><span class="small-tag">TOUCH / JOYSTICK</span></div>
+    <p class="subtle">Избери зона, за да взаимодействаш с нея. Някои обекти крият тайни.</p>
+    <div class="deck">
+      <button class="zone zone-bridge" data-zone="bridge"><span>⌘</span><b>КОМАНДЕН ЦЕНТЪР</b><small>BRIDGE</small></button>
+      <button class="zone zone-lab" data-zone="lab"><span>⚗</span><b>ЛАБОРАТОРИЯ</b><small>SCIENCE</small></button>
+      <button class="zone zone-garden" data-zone="garden"><span>❋</span><b>БИО-МОДУЛ</b><small>GREENHOUSE</small></button>
+      <button class="zone zone-airlock" data-zone="airlock"><span>◉</span><b>ВЪЗДУШЕН ШЛЮЗ</b><small>AIRLOCK</small></button>
+      <div class="joystick-wrap"><div class="joystick" id="joystick"><span></span></div><small>ДВИЖЕНИЕ</small></div>
+    </div>
+    <div class="zone-result" id="zoneResult">Избери сектор от станцията, за да започнеш изследването.</div>
+  </section>
+  <section class="bottom-grid">
+    <article class="panel journal-panel"><div class="eyebrow">CAPTAIN'S LOG</div><h2>Дневник на мисията</h2><div id="journal" class="journal-entry">[22:14] Събуждане. Получен е неизвестен сигнал.</div></article>
+    <article class="panel secrets-panel"><div class="eyebrow">DISCOVERIES</div><h2>Тайни находки</h2><div id="secretList" class="secret-list"><span class="locked">◇ ◇ ◇ ◇ ◇ ◇ ◇ ◇ ◇ ◇</span></div><small class="subtle">Открий 10 скрити артефакта из станцията.</small></article>
+  </section>
+</main>
+<footer>ORBITAL HABITAT · HUMANITY'S QUIET OUTPOST <button id="resetBtn">НУЛИРАЙ ПРОГРЕСА</button></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="game.js"></script>
+</body></html>
