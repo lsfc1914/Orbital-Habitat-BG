@@ -20,22 +20,27 @@ const achievements=[
  {id:"rich",name:"Снабдител",desc:"Натрупай 100 кредита"},
  {id:"technician",name:"Техник",desc:"Поправи корпуса"}
 ];
+const crew=[
+ {id:"mara",name:"Мара Илиева",role:"Главен инженер"},
+ {id:"ivo",name:"Иво Стоянов",role:"Био-специалист"},
+ {id:"lena",name:"Лена Костова",role:"Пилот"}
+];
 const incidents=[
  {title:"Микрометеоритен удар",desc:"Сензорите показват щети по външната обшивка.",options:[
-  {label:"Поправи корпуса · 10 E",effect:s=>{if(s.energy<10)return"Нужни са поне 10 енергия.";s.energy-=10;s.hull=Math.min(100,s.hull+12);unlock("technician");return"Hull and systems stabilized."}},
-  {label:"Игнорирай удара",effect:s=>{s.hull=Math.max(35,s.hull-8);s.oxygen=Math.max(45,s.oxygen-3);return"Малък удар повреди вътрешните системи."}}
+  {label:"Поправи корпуса · 10 E",effect:s=>{if(s.energy<10)return"Нужни са поне 10 енергия.";s.energy-=10;s.hull=Math.min(100,s.hull+12);adjustTrust(s,"mara",8);adjustTrust(s,"lena",3);unlock("technician");return"Мара успя да стабилизира корпуса."}},
+  {label:"Игнорирай удара",effect:s=>{s.hull=Math.max(35,s.hull-8);s.oxygen=Math.max(45,s.oxygen-3);adjustTrust(s,"mara",-8);adjustTrust(s,"lena",-3);return"Малък удар повреди вътрешните системи."}}
  ]},
  {title:"Неочаквано кислородно течение",desc:"В биомодула се появи капсула с непознато растение.",options:[
-  {label:"Анализирай пробата",effect:s=>{s.oxygen=Math.min(100,s.oxygen+8);s.xp+=75;return"Примерът стабилизира растителния цикъл: +75 XP."}},
-  {label:"Изолирането под карантина",effect:s=>{s.credits+=20;return"Регистриран е безопасен извадък: +20 кредита."}}
+  {label:"Анализирай пробата",effect:s=>{s.oxygen=Math.min(100,s.oxygen+8);s.xp+=75;adjustTrust(s,"ivo",9);return"Иво потвърди нов растителен цикъл: +75 XP."}},
+  {label:"Изолирай пробата",effect:s=>{s.credits+=20;adjustTrust(s,"ivo",-5);adjustTrust(s,"lena",4);return"Пробата е изолирана и оценена: +20 кредита."}}
  ]},
  {title:"Повреден дрон",desc:"Търсачът извън станцията носи неизвестен товар.",options:[
-  {label:"Счупи я за резервни части",effect:s=>{s.credits+=35;s.energy=Math.max(20,s.energy-5);return"Товарът се оказа полезен: +35 кредита."}},
-  {label:"Разкодиран дрон",effect:s=>{s.xp+=100;s.secrets=uniqueSecrets(s.secrets.concat(secretNames.findIndex((_,i)=>!s.secrets.includes(i))));return"Дронът разкри стар маршрут: +100 XP."}}
+  {label:"Раздели я за резервни части",effect:s=>{s.credits+=35;s.energy=Math.max(20,s.energy-5);adjustTrust(s,"mara",5);adjustTrust(s,"ivo",-3);return"Товарът се оказа полезен: +35 кредита."}},
+  {label:"Разкодирай дрона",effect:s=>{s.xp+=100;s.secrets=uniqueSecrets(s.secrets.concat(secretNames.findIndex((_,i)=>!s.secrets.includes(i))));adjustTrust(s,"lena",8);adjustTrust(s,"ivo",4);return"Дронът разкри стар маршрут: +100 XP."}}
  ]}
 ];
 const $=id=>document.getElementById(id);
-const defaultState={mission:0,steps:0,xp:0,secrets:[],energy:82,oxygen:96,hull:100,credits:25,achievements:[],logs:["[22:14] Събуждане. Получен е неизвестен сигнал."],sound:true,visited:[]};
+const defaultState={mission:0,steps:0,xp:0,secrets:[],energy:82,oxygen:96,hull:100,credits:25,achievements:[],crew:{mara:50,ivo:50,lena:50},logs:["[22:14] Събуждане. Получен е неизвестен сигнал."],sound:true,visited:[]};
 let state=loadState();
 let zoneVisits={};
 let activeIncident=null;
@@ -43,12 +48,15 @@ let audioContext=null;
 
 function loadState(){
  const raw=JSON.parse(localStorage.getItem("orbital-habitat-save")||"null");
- return {...defaultState,...(raw||{})};
+ if(!raw)return {...defaultState,crew:{...defaultState.crew},logs:[...defaultState.logs],visited:[],secrets:[],achievements:[]};
+ return {...defaultState,...raw,crew:{...defaultState.crew,...(raw.crew||{})}};
 }
 function save(){localStorage.setItem("orbital-habitat-save",JSON.stringify(state))}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function freshState(){return {...defaultState,secrets:[],achievements:[],logs:[...defaultState.logs],visited:[]}}
+function freshState(){return {...defaultState,crew:{...defaultState.crew},secrets:[],achievements:[],logs:[...defaultState.logs],visited:[]}}
 function uniqueSecrets(values){return [...new Set(values.filter(value=>Number.isInteger(value)&&value>=0))]}
+function adjustTrust(s,id,amount){s.crew[id]=Math.max(0,Math.min(100,(s.crew[id]??50)+amount))}
+function averageTrust(s){const values=Object.values(s.crew);return Math.round(values.reduce((sum,value)=>sum+value,0)/values.length)}
 function playTone(frequency=440,duration=.08){
  if(!state.sound)return;
  try{
@@ -77,6 +85,15 @@ function renderAchievements(){
  }).join("");
  $("achievementCount").textContent=`${state.achievements.length} / ${achievements.length}`;
 }
+function renderCrew(){
+ const average=averageTrust(state);
+ $("crewAverage").textContent=`${average}% средно доверие`;
+ $("crewGrid").innerHTML=crew.map(member=>{
+  const trust=state.crew[member.id]??50;
+  const mood=trust>=75?"лоялен":trust>=45?"колеблив":"на границата";
+  return `<div class="crew-member"><div class="crew-member-head"><b>${escapeHtml(member.name)}</b><span>${trust}%</span></div><small>${escapeHtml(member.role)} · ${mood}</small><div class="crew-meter"><i style="width:${trust}%"></i></div></div>`;
+ }).join("");
+}
 function render(){
  const m=missions[state.mission];
  $("xp").textContent=state.xp;$("level").textContent=level();$("credits").textContent=state.credits;$("secrets").textContent=state.secrets.length;
@@ -84,7 +101,9 @@ function render(){
  $("hullVal").textContent=state.hull+"%";$("hullBar").style.width=state.hull+"%";
  $("repairBtn").disabled=state.credits<15||state.hull>=100;
  if(!m){
-  $("missionTitle").textContent="МИСИЯТА Е ЗАВЪРШЕНА";$("missionDesc").textContent="Станцията е стабилизирана. Историята продължава…";$("missionStatus").textContent="ЗАВЪРШЕНА";
+  const average=averageTrust(state);
+  const ending=average>=75?"Екипажът остава обединен. Новият старт на станцията има сигурна посока.":average>=45?"Станцията оцелява, но доверие е останало. Екипажът започва пътя напред с резерви.":"Командата се разединява по въпроса за бъдещето на станцията.";
+  $("missionTitle").textContent="МИСИЯТА Е ЗАВЪРШЕНА";$("missionDesc").textContent=ending;$("missionStatus").textContent="ЗАВЪРШЕНА";
   $("objectives").innerHTML="<li class='done'>Всички мисии са изпълнени</li>";$("objectiveCount").textContent="15 / 15";$("progressBar").style.width="100%";
   $("interactBtn").disabled=true;unlock("survivor");
  }else{
@@ -96,7 +115,7 @@ function render(){
  $("energyVal").textContent=state.energy+"%";$("energyBar").style.width=state.energy+"%";
  $("oxygenVal").textContent=state.oxygen+"%";$("oxygenBar").style.width=state.oxygen+"%";
  $("secretList").innerHTML=secretNames.map((n,i)=>`<span class="${state.secrets.includes(i)?"found":"locked"}" title="${state.secrets.includes(i)?n:"Неоткрит артефакт"}">${state.secrets.includes(i)?"✧":"◇"}</span>`).join(" ");
- renderAchievements();renderJournal();save();
+ renderAchievements();renderCrew();renderJournal();save();
 }
 function completeStep(){
  if(state.mission>=missions.length||state.steps>=3)return;
