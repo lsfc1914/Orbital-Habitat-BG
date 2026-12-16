@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#07111f">
 <meta name="description" content="Orbital Habitat: The Last Orbit — mobile sci-fi exploration game">
 <title>Orbital Habitat — Mobile Edition</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111f'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%236de4ed' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2371e6b0'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +14,7 @@
 <div class="stars"></div>
 <header class="topbar">
   <div class="brand"><span class="brand-mark">◉</span><span>ORBITAL <b>HABITAT</b><small>MOBILE EDITION · 1.0</small></span></div>
-  <div class="top-stats"><span>◈ <b id="xp">0</b> XP</span><span>◉ <b id="secrets">0</b>/10</span></div>
+  <div class="top-stats"><span>LV <b id="level">1</b></span><span>◈ <b id="xp">0</b> XP</span><span>◉ <b id="secrets">0</b>/10</span><span>₡ <b id="credits">25</b></span><button class="icon-button" id="soundBtn" aria-label="Звук" title="Звук">♪</button></div>
 </header>
 <main>
   <section class="hero">
@@ -40,9 +41,15 @@
       <div class="eyebrow">СТАТУС НА СТАНЦИЯТА</div>
       <div class="system"><div><span>⚡ Енергия</span><b id="energyVal">82%</b></div><div class="meter"><i id="energyBar" style="width:82%"></i></div></div>
       <div class="system"><div><span>◌ Кислород</span><b id="oxygenVal">96%</b></div><div class="meter cyan"><i id="oxygenBar" style="width:96%"></i></div></div>
-      <div class="system"><div><span>⌁ Корпус</span><b>100%</b></div><div class="meter green"><i style="width:100%"></i></div></div>
+      <div class="system"><div><span>⌁ Корпус</span><b id="hullVal">100%</b></div><div class="meter green"><i id="hullBar" style="width:100%"></i></div></div>
       <div class="system-note"><span class="live-dot"></span> Всички критични системи онлайн</div>
+      <button class="repair-button" id="repairBtn">РЕМОНТ · ₡15</button>
     </aside>
+  </section>
+  <section class="panel event-panel" id="eventPanel">
+    <div class="panel-head"><div><div class="eyebrow">ORBITAL INCIDENT</div><h2 id="eventTitle">Неизвестно събитие</h2></div><span class="status" id="eventStatus">ИЗЧАКВАЩО</span></div>
+    <p id="eventDesc" class="mission-desc">Известяването ще се появи автоматично по време на мисията.</p>
+    <div class="event-actions" id="eventActions"></div>
   </section>
   <section class="panel explore-panel">
     <div class="panel-head"><div><div class="eyebrow">INTERACTIVE DECK</div><h2>Изследвай станцията</h2></div><span class="small-tag">TOUCH / JOYSTICK</span></div>
@@ -59,6 +66,14 @@
   <section class="bottom-grid">
     <article class="panel journal-panel"><div class="eyebrow">CAPTAIN'S LOG</div><h2>Дневник на мисията</h2><div id="journal" class="journal-entry">[22:14] Събуждане. Получен е неизвестен сигнал.</div></article>
     <article class="panel secrets-panel"><div class="eyebrow">DISCOVERIES</div><h2>Тайни находки</h2><div id="secretList" class="secret-list"><span class="locked">◇ ◇ ◇ ◇ ◇ ◇ ◇ ◇ ◇ ◇</span></div><small class="subtle">Открий 10 скрити артефакта из станцията.</small></article>
+  </section>
+  <section class="panel crew-panel">
+    <div class="panel-head"><div><div class="eyebrow">CREW TRUST</div><h2>Екипажът</h2></div><span class="small-tag" id="crewAverage">50% средно доверие</span></div>
+    <div class="crew-grid" id="crewGrid"></div>
+  </section>
+  <section class="panel achievements-panel">
+    <div class="panel-head"><div><div class="eyebrow">CAPTAIN'S RECORD</div><h2>Постижения</h2></div><span class="small-tag" id="achievementCount">0 / 6</span></div>
+    <div class="achievement-grid" id="achievementGrid"></div>
   </section>
 </main>
 <footer>ORBITAL HABITAT · HUMANITY'S QUIET OUTPOST <button id="resetBtn">НУЛИРАЙ ПРОГРЕСА</button></footer>
